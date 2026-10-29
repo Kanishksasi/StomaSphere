@@ -3,6 +3,12 @@ import XCTest
 
 final class StomaSphereUITests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
+    override func tearDownWithError() throws {
+        if (testRun?.failureCount ?? 0) > 0 {
+            let screenshot = XCTAttachment(screenshot: XCUIApplication().screenshot())
+            screenshot.name = "Failure screen"; screenshot.lifetime = .keepAlways; add(screenshot)
+        }
+    }
     func testOnboardingAndFoodEntry() throws {
         let app = XCUIApplication(); app.launchArguments = ["-uitesting"]; app.launch()
         let consent = app.switches["onboarding-consent"]
@@ -30,13 +36,17 @@ final class StomaSphereUITests: XCTestCase {
     func testOutputCanBeSavedEditedAndDeleted() throws {
         let app = XCUIApplication(); app.launchArguments = ["-demo", "-uitesting"]; app.launch()
         XCTAssertTrue(app.buttons["quick-output"].waitForExistence(timeout: 10)); app.buttons["quick-output"].tap()
-        let amount = app.textFields["output-amount"]; XCTAssertTrue(amount.waitForExistence(timeout: 5)); amount.tap(); amount.typeText("80")
+        let amount = app.textFields["output-amount"]; XCTAssertTrue(amount.waitForExistence(timeout: 5)); amount.tap(); amount.typeText("80"); if app.buttons["dismiss-output-keyboard"].waitForExistence(timeout: 3) { app.buttons["dismiss-output-keyboard"].tap() }
         scrollTo(app.buttons["save-output"], in: app); app.buttons["save-output"].tap()
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.buttons["save-output"])
+        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 10), .completed)
         app.tabBars.buttons["Journal"].tap()
         let row = app.buttons.containing(.staticText, identifier: "80 mL output").firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5)); row.tap()
-        let edit = app.textFields["output-amount"]; XCTAssertTrue(edit.waitForExistence(timeout: 5)); edit.coordinate(withNormalizedOffset: CGVector(dx: 0.99, dy: 0.5)).tap(); edit.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "125"); XCTAssertEqual(edit.value as? String, "125")
+        let edit = app.textFields["output-amount"]; XCTAssertTrue(edit.waitForExistence(timeout: 5)); edit.coordinate(withNormalizedOffset: CGVector(dx: 0.99, dy: 0.5)).tap(); edit.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "125"); XCTAssertEqual(edit.value as? String, "125"); if app.buttons["dismiss-output-keyboard"].exists { app.buttons["dismiss-output-keyboard"].tap() }
         scrollTo(app.buttons["save-output"], in: app); app.buttons["save-output"].tap()
+        let editClosed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.buttons["save-output"])
+        XCTAssertEqual(XCTWaiter.wait(for: [editClosed], timeout: 10), .completed)
         let changed = app.buttons.containing(.staticText, identifier: "125 mL output").firstMatch
         XCTAssertTrue(changed.waitForExistence(timeout: 5)); changed.swipeLeft()
         app.buttons["Delete"].firstMatch.tap(); app.alerts.buttons["Delete"].tap()

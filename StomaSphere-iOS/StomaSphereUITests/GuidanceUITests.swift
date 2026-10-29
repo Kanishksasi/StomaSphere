@@ -2,6 +2,12 @@ import XCTest
 
 final class GuidanceUITests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
+    override func tearDownWithError() throws {
+        if (testRun?.failureCount ?? 0) > 0 {
+            let screenshot = XCTAttachment(screenshot: XCUIApplication().screenshot())
+            screenshot.name = "Failure screen"; screenshot.lifetime = .keepAlways; add(screenshot)
+        }
+    }
     private func scrollTo(_ element: XCUIElement, app: XCUIApplication) {
         for direction in [1.0, -1.0] {
             for _ in 0..<14 {
@@ -78,7 +84,7 @@ final class GuidanceUITests: XCTestCase {
         let history = app.buttons["delete-guidance-history"]; scrollTo(history, app: app); history.tap(); app.alerts.buttons["Delete"].tap()
         let status = app.staticTexts["guidance-settings-status"]
         let removed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "removed"), object: status)
-        XCTAssertEqual(XCTWaiter.wait(for: [removed], timeout: 10), .completed, "History deletion must publish its completed status before leaving Settings.")
+        XCTAssertEqual(XCTWaiter.wait(for: [removed], timeout: 10), .completed, "History deletion status: \(status.label)")
         app.tabBars.buttons["Journal"].tap()
         scrollTo(app.buttons["review-guidance-consent"], app: app)
         XCTAssertFalse(app.buttons["run-guidance"].isEnabled)

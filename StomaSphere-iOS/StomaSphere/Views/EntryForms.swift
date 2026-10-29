@@ -2,6 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
+private enum EntryField: Hashable { case name, amount, notes }
+
 enum EntryRoute: Identifiable {
     case intake(kind: IntakeKind, entry: IntakeEntry?, name: String)
     case output(OutputEntry?)
@@ -25,6 +27,7 @@ struct EntrySheet: View {
 struct IntakeForm: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var focusedField: EntryField?
     let kind: IntakeKind
     let entry: IntakeEntry?
     let demo: Bool
@@ -47,8 +50,8 @@ struct IntakeForm: View {
         NavigationStack {
             Form {
                 Section(kind == .food ? "What did you eat?" : "What did you drink?") {
-                    TextField(kind == .food ? "Food name" : "Drink name", text: $name).accessibilityIdentifier("intake-name")
-                    HStack { Text("Amount"); Spacer(); TextField("Amount", value: $amount, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing).accessibilityIdentifier("intake-amount") }
+                    TextField(kind == .food ? "Food name" : "Drink name", text: $name).focused($focusedField, equals: .name).accessibilityIdentifier("intake-name")
+                    HStack { Text("Amount"); Spacer(); TextField("Amount", value: $amount, format: .number).focused($focusedField, equals: .amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing).accessibilityIdentifier("intake-amount") }
                     Picker("Unit", selection: $unit) { ForEach(kind == .fluid ? ["mL", "US fl oz"] : ["serving", "g", "cup", "piece", "plate"], id: \.self) { Text($0) } }
                     DatePicker("When", selection: $timestamp, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                 }
@@ -59,7 +62,11 @@ struct IntakeForm: View {
                 if let error { Section { Text(error).foregroundStyle(.red).accessibilityIdentifier("entry-error") } }
                 Section { Button(entry == nil ? "Save entry" : "Save changes", action: save).frame(maxWidth: .infinity, minHeight: 44).fontWeight(.semibold).accessibilityIdentifier("save-intake") }
             }.navigationTitle(entry == nil ? "Log \(kind.rawValue.lowercased())" : "Edit entry").navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+                .scrollDismissesKeyboard(.interactively)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                    ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { focusedField = nil }.accessibilityIdentifier("dismiss-intake-keyboard") }
+                }
                 .sheet(isPresented: $scanner) { BarcodeLookupView(demo: demo) { product in name = product.name; barcode = product.barcode } }
         }
     }
@@ -77,6 +84,7 @@ struct IntakeForm: View {
 struct OutputForm: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var focusedField: EntryField?
     let entry: OutputEntry?
     @State private var amount: Double?
     @State private var timestamp: Date
@@ -111,7 +119,7 @@ struct OutputForm: View {
                     Section { Text(ClinicalContent.disclaimer).font(.caption); Button("Done") { dismiss() }.frame(maxWidth: .infinity, minHeight: 44) }
                 } else {
                     Section("The basics") {
-                        HStack { Text("Amount (mL)"); Spacer(); TextField("mL", value: $amount, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing).accessibilityIdentifier("output-amount") }
+                        HStack { Text("Amount (mL)"); Spacer(); TextField("mL", value: $amount, format: .number).focused($focusedField, equals: .amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing).accessibilityIdentifier("output-amount") }
                         DatePicker("When", selection: $timestamp, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                         Picker("Consistency", selection: $consistency) { ForEach(OutputConsistency.allCases) { Text($0.rawValue).tag($0) } }
                         Picker("Output color", selection: $observation.color) { ForEach(OutputColor.allCases) { Text($0.rawValue).tag($0) } }
@@ -134,13 +142,17 @@ struct OutputForm: View {
                         Toggle("Heavy bleeding", isOn: $observation.heavyBleeding)
                     }
                     if !CareRules.flags(for: observation).isEmpty { Section("Please read") { ForEach(CareRules.flags(for: observation)) { ConcernBanner(flag: $0) } } }
-                    Section("Notes (optional)") { TextField("Anything to remember?", text: $notes, axis: .vertical).lineLimit(3...6) }
+                    Section("Notes (optional)") { TextField("Anything to remember?", text: $notes, axis: .vertical).focused($focusedField, equals: .notes).lineLimit(3...6) }
                     if let error { Section { Text(error).foregroundStyle(.red) } }
                     Section { Button(entry == nil ? "Save output" : "Save changes", action: save).frame(maxWidth: .infinity, minHeight: 44).fontWeight(.semibold).disabled(processingPhoto).accessibilityIdentifier("save-output") }
                     Section { Text(ClinicalContent.disclaimer).font(.caption).foregroundStyle(Theme.muted) }
                 }
             }.navigationTitle(savedWithFlags ? "Your observations" : entry == nil ? "Log output" : "Edit output").navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(savedWithFlags ? "Done" : "Cancel") { dismiss() } } }
+                .scrollDismissesKeyboard(.interactively)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(savedWithFlags ? "Done" : "Cancel") { dismiss() } }
+                    ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { focusedField = nil }.accessibilityIdentifier("dismiss-output-keyboard") }
+                }
                 .interactiveDismissDisabled(savedWithFlags)
                 .onAppear { if let entry { existingPhoto = try? PhotoJournalService.shared.outputPhoto(for: entry.id, context: context) } }
                 .onChange(of: selectedPhoto) { _, item in

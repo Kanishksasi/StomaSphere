@@ -2,6 +2,12 @@ import XCTest
 
 final class RewardsUITests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
+    override func tearDownWithError() throws {
+        if (testRun?.failureCount ?? 0) > 0 {
+            let screenshot = XCTAttachment(screenshot: XCUIApplication().screenshot())
+            screenshot.name = "Failure screen"; screenshot.lifetime = .keepAlways; add(screenshot)
+        }
+    }
     private func scrollTo(_ element: XCUIElement, app: XCUIApplication) {
         for direction in [1.0, -1.0] { for _ in 0..<14 {
             if element.exists && element.isHittable { return }
@@ -63,7 +69,13 @@ final class RewardsUITests: XCTestCase {
     }
     func testFirstTimeParentPINSetupAndRewardsRemainOffUntilEnabled() {
         let app = XCUIApplication(); app.launchArguments = ["-uitesting"]; app.launch()
-        let consent = app.switches["onboarding-consent"]; XCTAssertTrue(consent.waitForExistence(timeout: 10)); consent.tap(); app.buttons["onboarding-begin"].tap()
+        let consent = app.switches["onboarding-consent"]; XCTAssertTrue(consent.waitForExistence(timeout: 10))
+        scrollTo(consent, app: app); consent.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
+        let begin = app.buttons["onboarding-begin"]
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: begin)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 5), .completed)
+        scrollTo(begin, app: app); begin.tap()
+        XCTAssertTrue(app.textFields["onboarding-name"].waitForExistence(timeout: 10))
         let finish = app.buttons["onboarding-finish"]; scrollTo(finish, app: app); finish.tap(); openRewards(app)
         let parent = app.buttons["open-parent-controls"]; scrollTo(parent, app: app); parent.tap()
         let pin = app.secureTextFields["parent-pin"]; XCTAssertTrue(pin.waitForExistence(timeout: 10)); pin.tap(); pin.typeText("135790")

@@ -47,6 +47,15 @@ private final class OutputTestFiles: PhotoFiles {
         files.failRemoval = false; service.reconcile(context: c)
         XCTAssertEqual(try c.fetchCount(FetchDescriptor<OutputPhoto>()), 0); XCTAssertTrue(files.bytes.isEmpty)
     }
+    func testBulkSampleRemovalReclaimsOrphanedOutputPhoto() throws {
+        let c = try context(), files = OutputTestFiles(), service = PhotoJournalService(files: files)
+        let entry = OutputEntry(amountML: 10, isSample: true); c.insert(entry)
+        try service.saveOutput(entry, photo: PhotoFixture.prepared(), removePhoto: false, context: c)
+        c.delete(entry); try c.save()
+        service.reconcile(context: c)
+        XCTAssertEqual(try c.fetchCount(FetchDescriptor<OutputPhoto>()), 0)
+        XCTAssertTrue(files.bytes.isEmpty)
+    }
     func testNotebookDeletionRetriesAfterRestartAndErasesAllModels() throws {
         let c = try context(), files = OutputTestFiles(), service = PhotoJournalService(files: files)
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))

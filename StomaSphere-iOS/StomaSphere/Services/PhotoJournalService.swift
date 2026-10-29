@@ -95,7 +95,10 @@ import UIKit
                 } catch { failed = true }
             }
             if context.hasChanges { do { try save(context) } catch { context.rollback(); failed = true } }
-            for attachment in try context.fetch(FetchDescriptor<OutputPhoto>()) where attachment.pendingDeletion {
+            // Sample removal and other bulk record deletion can bypass deleteOutput.
+            // A missing output is itself a durable cleanup marker across relaunches.
+            let outputIDs = Set(try context.fetch(FetchDescriptor<OutputEntry>()).map(\.id))
+            for attachment in try context.fetch(FetchDescriptor<OutputPhoto>()) where attachment.pendingDeletion || !outputIDs.contains(attachment.outputID) {
                 do { try files.remove(attachment.fileName); context.delete(attachment) } catch { failed = true }
             }
             if context.hasChanges { do { try save(context) } catch { context.rollback(); failed = true } }
