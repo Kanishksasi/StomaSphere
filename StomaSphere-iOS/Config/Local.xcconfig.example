@@ -1,0 +1,2 @@
+// Reserved local build overrides. Never put an API key in build settings or Info.plist.
+// Phase 4 credentials use the ignored LocalAI.json file, imported into device-only Keychain.

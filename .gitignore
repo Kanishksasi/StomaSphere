@@ -1,0 +1,9 @@
+.DS_Store
+StomaSphere-iOS/build/
+**/xcuserdata/
+**/*.xcuserstate
+**/Config/Local.xcconfig
+
+*.zip
+stomasphere/
+.openai/
