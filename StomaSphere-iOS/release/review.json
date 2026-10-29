@@ -1,0 +1,7 @@
+{
+  "clinical": {"approved": false, "reviewer": "", "date": "", "content_sha256": "", "evidence": ""},
+  "physical_device": {"approved": false, "reviewer": "", "date": "", "evidence": ""},
+  "accessibility": {"approved": false, "reviewer": "", "date": "", "evidence": ""},
+  "signed_distribution": {"approved": false, "reviewer": "", "date": "", "evidence": ""},
+  "privacy_and_metadata": {"approved": false, "reviewer": "", "date": "", "evidence": ""}
+}

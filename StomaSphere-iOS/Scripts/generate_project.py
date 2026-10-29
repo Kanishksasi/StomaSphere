@@ -7,8 +7,8 @@ def add(key,isa,**kwargs):
  i=ident(key);objects[i]={'isa':isa,**kwargs};return i
 def group(name,children,path=None):return add(name,'PBXGroup',children=children,**({'path':path} if path else {}),sourceTree='<group>')
 def ref(path,kind):return add('file:'+path,'PBXFileReference',lastKnownFileType=kind,path=Path(path).name,sourceTree='<group>')
-appfiles=list((root/'StomaSphere').rglob('*.swift'))
-tests=list((root/'StomaSphereTests').glob('*.swift'));uitests=list((root/'StomaSphereUITests').glob('*.swift'))
+appfiles=sorted((root/'StomaSphere').rglob('*.swift'))
+tests=sorted((root/'StomaSphereTests').glob('*.swift'));uitests=sorted((root/'StomaSphereUITests').glob('*.swift'))
 def filegroup(directory):
  children=[]
  for p in sorted((root/directory).iterdir()):

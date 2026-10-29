@@ -1,4 +1,33 @@
-# StomaSphere — Phase 6
+# StomaSphere — current release candidate
+
+**Not cleared for patient distribution.** Current scope and evidence are in [release/STATUS.md](release/STATUS.md). Historical Phase 1–6 notes below describe the prototype, including developer-only features; they are not release sign-off.
+
+The supplied logo is used on the home/onboarding screens and app icon. The palette uses navy, deep blue, teal, aqua and cool gray. All app source and assets are tracked, and the project generator is deterministic.
+
+Current additions: explicit pouch-emptying frequency (unknown for older records), optional sanitized output-photo attachments, factual appliance-change logging despite unknown/negative stock, local privacy/recovery disclosures and retryable full-notebook deletion including Keychain credentials. Output attachments stay separate from tissue photos, AI and PDF exports. PDF summaries include logged frequency and unknown-frequency counts.
+
+Release excludes AI guidance/transport, example food advice, generic non-pediatric output reference cards and pouch teaching. Debug builds retain the experimental screens for development only. Separate-device caregiver sync is deferred by the owner; system sharing is manual. There is no restorable notebook backup; loss/uninstall limitations are disclosed in-app.
+
+## Reproduce verification
+
+No external packages or credentials are needed. Use Xcode 26.6 (17F113). From this folder:
+
+```sh
+python3 Scripts/generate_project.py
+Scripts/verify.sh unit
+Scripts/verify.sh ui
+Scripts/verify.sh release
+Scripts/verify.sh archive
+python3 Scripts/release_gate.py
+```
+
+The default test destination is iPhone 17 Pro / iOS 26.5. Set `DESTINATION='platform=iOS Simulator,id=YOUR-ID'` for another installed simulator. Set `QA_ARTIFACTS` to a new output directory for reruns because Xcode does not overwrite result bundles. `archive` creates an **unsigned** iOS archive; signed distribution must be verified separately. `release_gate.py` intentionally fails until clinical, physical-device, accessibility, signed-distribution and privacy/metadata evidence is recorded. CI runs Debug unit/UI, Release scope and unsigned archive checks; it does not publish the app.
+
+The system-photo import test requires a dedicated simulator named **StomaSphere Phase 3 QA** and the fictional fixture described below. It skips elsewhere. An output attachment can be captured or chosen through Photos; physical camera permissions still need real-device testing.
+
+---
+
+# Historical prototype notes — Phase 6
 
 **Review together:** start with [REVIEW_GUIDE.md](REVIEW_GUIDE.md) for the stack, architecture, walkthrough, decisions, test setup and distribution review context.
 

@@ -1,3 +1,11 @@
+# Current clinical review status
+
+**Pediatric clinical approval is pending.** The owner has a clinician available; no approval has been supplied. Use [release/CLINICAL_REVIEW_PACKET.md](release/CLINICAL_REVIEW_PACKET.md) for the exact handoff and required replacement/review decisions. Release builds exclude unreviewed food teaching, generic output references and pouch how-to screens. Production-visible warnings and appliance schedules still require review, so distribution remains blocked.
+
+The content below is historical documentation, not an endorsement or sign-off.
+
+---
+
 # Clinical content inventory — Phases 1–6
 
 Everything below needs review by a pediatric ostomy clinician before clinical use. The prototype does not diagnose, establish pediatric normal values, or replace a child's care plan. These are traceable project requirements and educational references, not validated pediatric triage rules.

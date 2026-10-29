@@ -74,18 +74,18 @@ final class ApplianceRuleTests: XCTestCase {
         try XCTUnwrap(context.fetch(FetchDescriptor<SupplyItem>()).first { $0.key == ApplianceRules.key(system, kind) })
     }
     private func stock(_ item: SupplyItem, _ context: ModelContext) throws -> Int? { item.stock(counts: try context.fetch(FetchDescriptor<SupplyCount>()), changes: try context.fetch(FetchDescriptor<ApplianceChange>())).count }
-    func testUnknownStockBlocksWithoutCreatingChange() throws {
+    func testUnknownStockAllowsFactualChange() throws {
         let (_, context, _) = try setupStore()
-        XCTAssertThrowsError(try CareStore.record(system: .twoPiece, item: .pouch, at: now, context: context, now: now))
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ApplianceChange>()), 0)
+        XCTAssertNoThrow(try CareStore.record(system: .twoPiece, item: .pouch, at: now, context: context, now: now))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ApplianceChange>()), 1)
     }
-    func testOneTapConsumesExactlyOneAndRejectsNegativeAtomically() throws {
+    func testOneTapConsumesExactlyOneAndKeepsDiscrepancy() throws {
         let (_, context, _) = try setupStore(); let pouch = try item(.pouch, context: context)
         try CareStore.count(item: pouch, count: 1, threshold: 0, at: now, kind: .monthly, context: context, now: now)
         _ = try CareStore.record(system: .twoPiece, item: .pouch, at: now, context: context, now: now)
         XCTAssertEqual(try stock(pouch, context), 0)
-        XCTAssertThrowsError(try CareStore.record(system: .twoPiece, item: .pouch, at: now, context: context, now: now))
-        XCTAssertEqual(try stock(pouch, context), 0); XCTAssertEqual(try context.fetchCount(FetchDescriptor<ApplianceChange>()), 1)
+        XCTAssertNoThrow(try CareStore.record(system: .twoPiece, item: .pouch, at: now, context: context, now: now))
+        XCTAssertEqual(try stock(pouch, context), -1); XCTAssertEqual(try context.fetchCount(FetchDescriptor<ApplianceChange>()), 2)
     }
     func testTwoPieceSchedulesResetIndependentlyAndDeleteRestores() throws {
         let (_, context, _) = try setupStore()
@@ -108,8 +108,8 @@ final class ApplianceRuleTests: XCTestCase {
         try CareStore.edit(change, item: .wafer, at: now, context: context, now: now)
         XCTAssertEqual(try stock(pouch, context), 5); XCTAssertEqual(try stock(wafer, context), 4)
         try CareStore.count(item: pouch, count: 0, threshold: 0, at: now, kind: .adjustment, context: context, now: now)
-        XCTAssertThrowsError(try CareStore.edit(change, item: .pouch, at: now.addingTimeInterval(1), context: context, now: now.addingTimeInterval(1)))
-        XCTAssertEqual(change.item, .wafer); XCTAssertEqual(try stock(wafer, context), 4)
+        XCTAssertNoThrow(try CareStore.edit(change, item: .pouch, at: now.addingTimeInterval(1), context: context, now: now.addingTimeInterval(1)))
+        XCTAssertEqual(change.item, .pouch); XCTAssertEqual(try stock(wafer, context), 5); XCTAssertEqual(try stock(pouch, context), -1)
     }
     func testNewerMonthlyCountRemainsAuthoritativeAfterOldEntryCorrection() throws {
         let (_, context, _) = try setupStore(); let pouch = try item(.pouch, context: context)

@@ -39,7 +39,7 @@ final class ApplianceUITests: XCTestCase {
         let stock = app.staticTexts["stock-pouch"]; scrollTo(stock, app: app); XCTAssertEqual(stock.label, "3 remaining")
         let wafer = app.staticTexts["stock-wafer"]; scrollTo(wafer, app: app); XCTAssertEqual(wafer.label, "11 remaining")
     }
-    func testMonthlyCountLowBannerAndZeroStockGuard() {
+    func testMonthlyCountLowBannerAndFactualLoggingAtZeroStock() {
         let app = launch(); app.tabBars.buttons["Care"].tap()
         let count = app.buttons["count-pouch"]; scrollTo(count, app: app); count.tap()
         let field = app.textFields["supply-count"]; XCTAssertTrue(field.waitForExistence(timeout: 5)); replace(field, with: "1")
@@ -48,8 +48,8 @@ final class ApplianceUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["low-stock-pouch"].exists)
         app.swipeDown(); app.buttons["care-change-pouch"].tap()
         app.buttons["care-change-pouch"].tap()
-        XCTAssertTrue(app.staticTexts["care-status"].label.contains("negative"))
-        scrollTo(stock, app: app); XCTAssertEqual(stock.label, "0 remaining")
+        XCTAssertTrue(app.staticTexts["care-status"].label.contains("changed"))
+        scrollTo(stock, app: app); XCTAssertEqual(stock.label, "Recount needed (-1 discrepancy)")
     }
     func testSettingsSystemSwitchRebuildsRelevantItemsAndSchedules() {
         let app = launch(); app.tabBars.buttons["Settings"].tap()

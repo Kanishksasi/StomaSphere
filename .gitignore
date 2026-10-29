@@ -5,5 +5,5 @@ StomaSphere-iOS/build/
 **/Config/Local.xcconfig
 
 *.zip
-stomasphere/
+/stomasphere/
 .openai/

@@ -1,3 +1,9 @@
+# Current verification
+
+See [release/STATUS.md](release/STATUS.md) for tests performed against this revision and remaining blockers. Counts and screenshots below are historical prototype evidence and do not verify this release.
+
+---
+
 # Verification — Phase 6
 
 Verified October 28, 2026 with Xcode 26.6, iPhone 16 Pro arm64 Simulator, iOS 18.6. Deployment target remains iOS 17. Historical accepted phase evidence is in docs/phase1-verification.md through docs/phase5-verification.md.
