@@ -2,7 +2,9 @@ import Foundation
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
+#if canImport(UIKit)
 import UIKit
+#endif
 
 struct PreparedPhoto: Sendable {
     let data: Data
@@ -32,16 +34,19 @@ enum PhotoImageProcessor {
         guard CGImageDestinationFinalize(destination) else { throw PhotoError.invalidImage }
         return .init(data: output as Data, width: image.width, height: image.height)
     }
+    #if canImport(UIKit)
     static func image(data: Data, edge: Int = PhotoContent.maxStoredEdge) throws -> UIImage {
         guard data.count <= PhotoContent.maxInputBytes, let source = CGImageSourceCreateWithData(data as CFData, nil) else { throw PhotoError.invalidImage }
         return UIImage(cgImage: try thumbnail(source: source, edge: max(1, min(edge, PhotoContent.maxStoredEdge))))
     }
+    #endif
     private static func thumbnail(source: CGImageSource, edge: Int) throws -> CGImage {
         let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: edge, kCGImageSourceShouldCacheImmediately: true]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { throw PhotoError.invalidImage }
         return image
     }
 }
+#if canImport(UIKit)
 @MainActor enum DemoPhotoArtwork {
     static func data(kind: PhotoKind, index: Int) throws -> Data {
         let format = UIGraphicsImageRendererFormat(); format.scale = 1; format.opaque = true
@@ -57,3 +62,4 @@ enum PhotoImageProcessor {
         guard let data = image.pngData() else { throw PhotoError.invalidImage }; return data
     }
 }
+#endif

@@ -72,10 +72,51 @@ final class StomaSphereUITests: XCTestCase {
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<8 { if element.isHittable { return }; app.swipeUp() }
     }
-    func testFoodGuideSearch() throws {
-        let app = XCUIApplication(); app.launchArguments = ["-demo", "-uitesting"]; app.launch()
-        app.tabBars.buttons["Food guide"].tap()
-        let search = app.searchFields.firstMatch; XCTAssertTrue(search.waitForExistence(timeout: 5)); search.tap(); search.typeText("banana")
-        XCTAssertTrue(app.staticTexts["Banana"].exists); XCTAssertFalse(app.staticTexts["Popcorn"].exists)
+    func testWholeFoodsBrowseLogAndSearch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "-uitesting"]
+        app.launch()
+        let tab = app.tabBars.buttons["Foods"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10))
+        tab.tap()
+
+        let vegetables = app.buttons["whole-food-group-vegetables"]
+        XCTAssertTrue(vegetables.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["whole-food-group-fruit"].exists)
+        XCTAssertTrue(app.buttons["whole-food-group-grains"].exists)
+        XCTAssertTrue(app.buttons["whole-food-group-proteins"].exists)
+        XCTAssertTrue(app.buttons["whole-food-group-dairy"].exists)
+        let catalog = XCTAttachment(screenshot: app.screenshot())
+        catalog.name = "Whole-food groups"
+        catalog.lifetime = .keepAlways
+        add(catalog)
+        vegetables.tap()
+
+        let carrot = app.buttons["log-whole-food-Carrot"]
+        XCTAssertTrue(carrot.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["log-whole-food-Banana"].exists)
+        carrot.tap()
+        let name = app.textFields["intake-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        XCTAssertEqual(name.value as? String, "Carrot (peeled and cooked)")
+        let amount = app.textFields["intake-amount"]
+        amount.tap()
+        amount.typeText("1")
+        app.buttons["dismiss-intake-keyboard"].tap()
+        let save = app.buttons["save-intake"]
+        scrollTo(save, in: app)
+        save.tap()
+        XCTAssertTrue(carrot.waitForExistence(timeout: 5))
+        app.tabBars.buttons["Journal"].tap()
+        XCTAssertTrue(app.staticTexts["Carrot (peeled and cooked)"].waitForExistence(timeout: 5))
+
+        tab.tap()
+        app.navigationBars["Vegetables"].buttons.firstMatch.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("steamed")
+        XCTAssertTrue(app.buttons["log-whole-food-White rice"].waitForExistence(timeout: 5))
+        XCTAssertFalse(carrot.exists)
     }
 }

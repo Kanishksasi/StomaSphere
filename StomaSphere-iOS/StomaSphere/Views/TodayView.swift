@@ -37,6 +37,9 @@ struct TodayView: View {
                         quick("Output", symbol: "list.clipboard", color: Theme.apricot) { route = .output(nil) }
                     }
                 }
+                NavigationLink { CareCalendarView(profileID: profile.id) } label: {
+                    Label("Calendar & goals", systemImage: "calendar").frame(maxWidth: .infinity, minHeight: 44)
+                }.buttonStyle(CareButtonStyle(secondary: true)).accessibilityIdentifier("open-care-calendar")
                 CareCard {
                     Label("Pouch emptyings today", systemImage: "repeat").font(.headline)
                     let known = todayOutputs.compactMap(\.emptyingCount)

@@ -37,12 +37,33 @@ struct JournalView: View {
             Section { Text("Tap an entry to edit. Swipe left to delete. Sample entries are included in totals.").font(.caption).foregroundStyle(Theme.muted) }
             Section { NavigationLink("Create a care report") { ReportView(profileID: profile.id) }.accessibilityIdentifier("journal-report") }
         }.scrollContentBackground(.hidden).background(Theme.paper).navigationTitle("Your daily log")
-            .toolbar { ToolbarItem(placement: .topBarLeading) { NavigationLink { PhotoJournalView(profile: profile) } label: { Image(systemName: "camera").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("Stoma and skin photo journal").accessibilityIdentifier("journal-photos") }; ToolbarItem(placement: .primaryAction) { Menu { Button("Food", systemImage: "fork.knife") { route = .intake(kind: .food, entry: nil, name: "") }; Button("Fluid", systemImage: "drop") { route = .intake(kind: .fluid, entry: nil, name: "") }; Button("Output", systemImage: "list.clipboard") { route = .output(nil) } } label: { Image(systemName: "plus.circle.fill").font(.title2).frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("Add an entry") } }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink { PhotoJournalView(profile: profile) } label: { Image(systemName: "camera").frame(minWidth: 44, minHeight: 44) }
+                        .accessibilityLabel("Stoma and skin photo journal").accessibilityIdentifier("journal-photos")
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button("Food", systemImage: "fork.knife") { route = .intake(kind: .food, entry: nil, name: "") }
+                        Button("Meal photo", systemImage: "camera") { route = .mealPhoto }
+                        Button("Fluid", systemImage: "drop") { route = .intake(kind: .fluid, entry: nil, name: "") }
+                        Button("Output", systemImage: "list.clipboard") { route = .output(nil) }
+                    } label: {
+                        Image(systemName: "plus.circle.fill").font(.title2).frame(minWidth: 44, minHeight: 44)
+                    }.accessibilityLabel("Add an entry")
+                }
+            }
             .sheet(item: $route) { EntrySheet(route: $0, profile: profile) }
             .alert("Delete this entry?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
                 Button("Keep entry", role: .cancel) { deleting = nil }
                 Button("Delete", role: .destructive) { [item = deleting] in if let item { remove(item) } }
-            } message: { Text("This removes it from this device and updates the daily totals.") }
+            } message: {
+                if case .intake(let entry) = deleting, entry.mealPhotoID != nil {
+                    Text("Removing the last food from a meal also removes its photo.")
+                } else {
+                    Text("This removes it from this device and updates the daily totals.")
+                }
+            }
             .alert("Couldn’t save the change", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button("OK") { error = nil } } message: { Text(error ?? "") }
     }
     @ViewBuilder private func row(_ item: JournalItem) -> some View {
@@ -55,6 +76,7 @@ struct JournalView: View {
                     Spacer()
                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
                 }
+                if e.mealPhotoID != nil { Label("Meal photo", systemImage: "photo").font(.caption).foregroundStyle(Theme.muted) }
                 if e.isSample { sampleBadge }
             case .output(let e):
                 HStack(alignment: .top, spacing: 12) {
@@ -72,7 +94,11 @@ struct JournalView: View {
     private var sampleBadge: some View { Text("Fictional sample").font(.caption2).foregroundStyle(Theme.forest).padding(.horizontal, 8).padding(.vertical, 4).background(Theme.sage, in: Capsule()) }
     private func edit(_ item: JournalItem) { switch item { case .intake(let e): route = .intake(kind: e.kind, entry: e, name: e.name); case .output(let e): route = .output(e) } }
     private func remove(_ item: JournalItem) {
-        switch item { case .intake(let e): context.delete(e); case .output(let e):
+        switch item { case .intake(let e):
+            do { try MealJournal.remove(e, context: context) } catch {
+                context.rollback(); self.error = "The entry was not deleted. Try again."; self.deleting = nil; return
+            }
+        case .output(let e):
             do { try PhotoJournalService.shared.deleteOutput(e, context: context) } catch { self.error = "The output was not deleted. Try again." }; self.deleting = nil; return
         }
         do { try context.save() } catch { context.rollback(); self.error = "The entry was not deleted. Try again." }

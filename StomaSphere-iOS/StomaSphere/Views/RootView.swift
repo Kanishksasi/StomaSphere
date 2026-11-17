@@ -21,7 +21,7 @@ struct MainTabs: View {
             NavigationStack { TodayView(profile: profile) }.tabItem { Label("Today", systemImage: "sun.max") }
             NavigationStack { JournalView(profile: profile) }.tabItem { Label("Journal", systemImage: "list.bullet.rectangle") }
             NavigationStack { CareView(profile: profile) }.tabItem { Label("Care", systemImage: "shippingbox") }
-            if ReleaseScope.experimentalFeatures { NavigationStack { FoodGuideView(profile: profile) }.tabItem { Label("Food guide", systemImage: "carrot") } }
+            NavigationStack { FoodGuideView(profile: profile) }.tabItem { Label("Foods", systemImage: "carrot") }
             NavigationStack { SettingsView(profile: profile) }.tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
         }.task(id: profile.systemRaw) { await refreshCare() }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await refreshCare() } } }

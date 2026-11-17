@@ -98,7 +98,7 @@ final class CareRulesTests: XCTestCase {
         XCTAssertEqual(ReminderPlanner.plans(enabled: true, times: [a]).first?.identifier, "stomasphere.log.570")
     }
     func testEveryReferenceHasSourceAndReviewState() {
-        for food in ClinicalContent.foods { XCTAssertFalse(food.source.title.isEmpty); XCTAssertTrue(food.reviewLabel.contains("Placeholder")) }
+        for source in WholeFoodCatalog.sources { XCTAssertFalse(source.title.isEmpty); XCTAssertNotNil(source.url) }
         for color in OutputColor.allCases { XCTAssertNotNil(ClinicalContent.colors[color]?.source); XCTAssertFalse(ClinicalContent.colors[color]?.detail.isEmpty ?? true) }
     }
     @MainActor func testSwiftDataSavesEditsAndDeletes() throws {

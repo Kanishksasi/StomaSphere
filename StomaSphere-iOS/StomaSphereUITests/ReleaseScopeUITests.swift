@@ -13,7 +13,7 @@ final class ReleaseScopeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["quick-food"].isHittable, "Primary log actions must be visible on the home screen.")
         XCTAssertTrue(app.buttons["quick-output"].isHittable)
         let home = XCTAttachment(screenshot: app.screenshot()); home.name = "Release branded home"; home.lifetime = .keepAlways; add(home)
-        XCTAssertFalse(app.tabBars.buttons["Food guide"].exists)
+        XCTAssertTrue(app.tabBars.buttons["Foods"].exists)
         app.tabBars.buttons["Settings"].tap()
         XCTAssertFalse(app.buttons["guidance-settings"].exists)
         XCTAssertFalse(app.buttons["settings-guide"].exists)

@@ -31,6 +31,9 @@ import SwiftData
     var unit: String
     var timestamp: Date
     var barcode: String?
+    var mealPhotoID: UUID?
+    var mealPreparation: String?
+    var mealIngredients: String?
     var isSample: Bool
     init(kind: IntakeKind, name: String, amount: Double, unit: String, timestamp: Date = Date(), barcode: String? = nil, isSample: Bool = false) {
         id = UUID(); kindRaw = kind.rawValue; self.name = name; self.amount = amount; self.unit = unit

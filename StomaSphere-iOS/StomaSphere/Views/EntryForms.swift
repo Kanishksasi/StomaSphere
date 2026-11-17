@@ -7,10 +7,12 @@ private enum EntryField: Hashable { case name, amount, notes }
 enum EntryRoute: Identifiable {
     case intake(kind: IntakeKind, entry: IntakeEntry?, name: String)
     case output(OutputEntry?)
+    case mealPhoto
     var id: String {
         switch self {
         case .intake(let kind, let entry, let name): return "intake-\(kind.rawValue)-\(entry?.id.uuidString ?? name)"
         case .output(let entry): return "output-\(entry?.id.uuidString ?? "new")"
+        case .mealPhoto: return "meal-photo"
         }
     }
 }
@@ -21,6 +23,7 @@ struct EntrySheet: View {
         switch route {
         case .intake(let kind, let entry, let name): IntakeForm(kind: kind, entry: entry, prefill: name, demo: profile.isDemo || AppRuntime.isolatedDemo)
         case .output(let entry): OutputForm(entry: entry, ostomy: profile.ostomy)
+        case .mealPhoto: MealPhotoForm(profileID: profile.id)
         }
     }
 }
@@ -36,6 +39,9 @@ struct IntakeForm: View {
     @State private var unit: String
     @State private var timestamp: Date
     @State private var barcode: String?
+    @State private var mealImage: UIImage?
+    @State private var mealPreparation: String
+    @State private var mealIngredients: String
     @State private var scanner = false
     @State private var error: String?
     init(kind: IntakeKind, entry: IntakeEntry?, prefill: String, demo: Bool) {
@@ -45,6 +51,8 @@ struct IntakeForm: View {
         _unit = State(initialValue: entry?.unit ?? (kind == .fluid ? "mL" : "serving"))
         _timestamp = State(initialValue: entry?.timestamp ?? Date())
         _barcode = State(initialValue: entry?.barcode)
+        _mealPreparation = State(initialValue: entry?.mealPreparation ?? "")
+        _mealIngredients = State(initialValue: entry?.mealIngredients ?? "")
     }
     var body: some View {
         NavigationStack {
@@ -52,8 +60,20 @@ struct IntakeForm: View {
                 Section(kind == .food ? "What did you eat?" : "What did you drink?") {
                     TextField(kind == .food ? "Food name" : "Drink name", text: $name).focused($focusedField, equals: .name).accessibilityIdentifier("intake-name")
                     HStack { Text("Amount"); Spacer(); TextField("Amount", value: $amount, format: .number).focused($focusedField, equals: .amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing).accessibilityIdentifier("intake-amount") }
-                    Picker("Unit", selection: $unit) { ForEach(kind == .fluid ? ["mL", "US fl oz"] : ["serving", "g", "cup", "piece", "plate"], id: \.self) { Text($0) } }
+                    Picker("Unit", selection: $unit) { ForEach(kind == .fluid ? ["mL", "US fl oz"] : MealFoodDraft.units, id: \.self) { Text($0) } }
                     DatePicker("When", selection: $timestamp, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
+                }
+                if entry?.mealPhotoID != nil {
+                    Section("Meal photo") {
+                        if let mealImage {
+                            Image(uiImage: mealImage).resizable().scaledToFit().frame(maxHeight: 240)
+                                .accessibilityLabel("Saved meal photo")
+                        } else {
+                            Text("Photo unavailable").foregroundStyle(Theme.muted)
+                        }
+                        TextField("Preparation", text: $mealPreparation)
+                        TextField("Ingredients", text: $mealIngredients, axis: .vertical)
+                    }
                 }
                 Section {
                     Button { scanner = true } label: { Label("Scan a food barcode", systemImage: "barcode.viewfinder").frame(minHeight: 32) }
@@ -68,6 +88,11 @@ struct IntakeForm: View {
                     ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { focusedField = nil }.accessibilityIdentifier("dismiss-intake-keyboard") }
                 }
                 .sheet(isPresented: $scanner) { BarcodeLookupView(demo: demo) { product in name = product.name; barcode = product.barcode } }
+                .task {
+                    if let id = entry?.mealPhotoID, let photo = try? MealJournal.photo(for: id, context: context) {
+                        mealImage = try? PhotoImageProcessor.image(data: photo.jpeg, edge: 800)
+                    }
+                }
         }
     }
     private func save() {
@@ -78,6 +103,10 @@ struct IntakeForm: View {
         let target = entry ?? IntakeEntry(kind: kind, name: clean, amount: amount, unit: unit, timestamp: timestamp, barcode: barcode)
         if entry == nil { context.insert(target) }
         target.name = clean; target.amount = amount; target.unit = unit; target.timestamp = timestamp; target.barcode = barcode
+        if target.mealPhotoID != nil {
+            target.mealPreparation = MealPlan.clean(mealPreparation)
+            target.mealIngredients = MealPlan.clean(mealIngredients)
+        }
         do { try context.save(); dismiss() } catch { context.rollback(); self.error = "Your entry couldn’t be saved. Try again." }
     }
 }

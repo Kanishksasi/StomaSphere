@@ -9,7 +9,7 @@
 <key>CFBundleShortVersionString</key><string>0.2.0</string>
 <key>CFBundleVersion</key><string>2</string>
 <key>LSRequiresIPhoneOS</key><true/>
-<key>NSCameraUsageDescription</key><string>Capture a photo for your local output, stoma or skin journal or scan a food barcode. Photos stay in the app unless you explicitly save or share them.</string>
+<key>NSCameraUsageDescription</key><string>Take a photo of a meal, ostomy output, stoma or skin for your notebook, or scan a food barcode. Meal photos stay in the notebook.</string>
 <key>NSPhotoLibraryAddUsageDescription</key><string>Save a journal photo to Photos only when you choose Save Image in the share sheet.</string>
 <key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchBackground</string></dict>
 <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>

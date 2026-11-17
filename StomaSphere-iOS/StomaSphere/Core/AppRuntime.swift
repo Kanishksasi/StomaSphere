@@ -12,5 +12,5 @@ enum ReleaseScope {
     #else
     static let experimentalFeatures = false
     #endif
-    static let aiDisclosure = "AI image analysis, diagnosis, food recommendations and automatic caregiver sync are not included in the initial production version."
+    static let aiDisclosure = "Meal photo suggestions run on this device. Food checks use rules recorded from your child’s care team. AI diagnosis and automatic caregiver sync are unavailable."
 }

@@ -11,7 +11,7 @@ struct PrivacyView: View {
                 Text("The app never resets an unreadable store automatically. If the device is lost, the app is deleted, or storage fails, records cannot currently be restored. PDF reports and exported photos are copies, not a restorable notebook backup.")
             }
             Section("Sharing and network access") {
-                Text("Report previews stay local until you choose a sharing destination. Nickname and tissue-photo thumbnails are optional. Output-photo attachments, notes, barcodes, AI results and credentials are excluded from PDF reports.")
+                Text("Report previews stay local until you choose a sharing destination. Nickname and tissue-photo thumbnails are optional. Meal and output photos, notes, barcodes, AI results and credentials are excluded from PDF reports.")
                 Text("Barcode lookup sends the barcode to Open Food Facts when requested. The service also receives network information such as your IP address. No care records or photos are sent with barcode lookups.")
                 Text(ReleaseScope.aiDisclosure)
                 if ReleaseScope.experimentalFeatures { Text("Developer builds include experimental Groq guidance with separate consent. Previously transmitted data cannot be recalled by deleting this notebook. Contact the recipient service about its stored copies.") }

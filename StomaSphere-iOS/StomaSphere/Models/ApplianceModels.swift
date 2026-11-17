@@ -73,5 +73,5 @@ enum StockCountKind: String, CaseIterable, Identifiable { case monthly = "Monthl
     var snapshot: CountSnapshot { .init(id: id, key: supplyKey, at: countedAt, recordedAt: recordedAt, revision: revision, count: count) }
 }
 enum CareSchema {
-    static var schema: Schema { Schema([CareProfile.self, IntakeEntry.self, OutputEntry.self, CarePreferences.self, ApplianceSchedule.self, ApplianceChange.self, SupplyItem.self, SupplyCount.self, PhotoEntry.self, OutputPhoto.self, AIConsent.self, GuidanceRecord.self, RewardSettings.self, RewardPrize.self, RewardEvent.self]) }
+    static var schema: Schema { Schema([CareProfile.self, IntakeEntry.self, OutputEntry.self, CarePreferences.self, ApplianceSchedule.self, ApplianceChange.self, SupplyItem.self, SupplyCount.self, PhotoEntry.self, OutputPhoto.self, AIConsent.self, GuidanceRecord.self, RewardSettings.self, RewardPrize.self, RewardEvent.self, CareGoal.self, MealPhoto.self, MealPlanRule.self]) }
 }

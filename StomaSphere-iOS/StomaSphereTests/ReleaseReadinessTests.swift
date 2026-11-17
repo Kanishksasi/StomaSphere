@@ -63,6 +63,9 @@ private final class OutputTestFiles: PhotoFiles {
         let profile = CareProfile(completed: true); c.insert(profile); try c.save()
         try CareStore.bootstrap(profile: profile, context: c)
         c.insert(IntakeEntry(kind: .food, name: "Private", amount: 1, unit: "serving"))
+        c.insert(CareGoal(profileID: profile.id, period: .week, periodKey: 20261026, title: "Private goal"))
+        c.insert(MealPlanRule(profileID: profile.id, food: "Private food rule", avoid: true, preparation: "", ingredients: "", maximumGrams: nil))
+        try MealJournal.save(PhotoFixture.prepared(), foods: [MealFoodDraft(name: "Private food", amount: 30)], timestamp: Date(), context: c)
         try CareStore.record(system: .twoPiece, item: .pouch, at: Date(), context: c)
         c.insert(SupplyCount(key: ApplianceRules.key(.twoPiece, .pouch), count: 3, countedAt: Date(), kind: .monthly))
         c.insert(AIConsent(mode: .offline, configurationID: UUID(), model: "fixed-example"))
@@ -96,6 +99,9 @@ private final class OutputTestFiles: PhotoFiles {
         XCTAssertEqual(try c.fetchCount(FetchDescriptor<RewardSettings>()), 0)
         XCTAssertEqual(try c.fetchCount(FetchDescriptor<RewardPrize>()), 0)
         XCTAssertEqual(try c.fetchCount(FetchDescriptor<RewardEvent>()), 0)
+        XCTAssertEqual(try c.fetchCount(FetchDescriptor<CareGoal>()), 0)
+        XCTAssertEqual(try c.fetchCount(FetchDescriptor<MealPhoto>()), 0)
+        XCTAssertEqual(try c.fetchCount(FetchDescriptor<MealPlanRule>()), 0)
     }
     func testCredentialFailureKeepsNotebookClosedUntilRetry() throws {
         let c = try context(); c.insert(CareProfile()); try c.save()

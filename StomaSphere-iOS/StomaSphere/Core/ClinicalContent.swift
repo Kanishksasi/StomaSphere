@@ -38,15 +38,6 @@ struct OutputReference {
     let color: String
     let source: ContentSource
 }
-struct FoodReference: Identifiable {
-    let id: String
-    let name: String
-    let symbol: String
-    let effect: String
-    let caution: Bool
-    let source: ContentSource
-    var reviewLabel: String { "Placeholder · needs clinician review" }
-}
 struct RuleText {
     let title: String
     let detail: String
@@ -57,7 +48,6 @@ enum ClinicalContent {
     static let pediatricCaveat = "These project reference values are not validated for children. Your child’s needs depend on their age, size, and surgery. Use the range provided by your care team."
     static let ordinaryObservation = "A saved observation cannot confirm that everything is healthy. Keep following your care plan and share changes with your provider."
     static let brief = ContentSource(id: "project-brief", title: "StomaSphere project brief and supplied PDF", url: nil, review: "Needs pediatric clinician review")
-    static let uoaa = ContentSource(id: "uoaa-food-2022", title: "UOAA Food Reference Chart (2022)", url: "https://www.ostomy.org/wp-content/uploads/2022/02/Food_Reference_Chart_2022-02.pdf", review: "Placeholder selection; needs clinician review")
     static let nhs = ContentSource(id: "nhs-complications", title: "NHS: complications of an ileostomy", url: "https://www.nhs.uk/tests-and-treatments/ileostomy/complications/", review: "Needs pediatric/local care-team review")
     static let msk = ContentSource(id: "msk-blockage", title: "MSK: diet guidelines for an ileostomy", url: "https://www.mskcc.org/cancer-care/patient-education/diet-guidelines-people-ileostomy", review: "Adult educational reference; needs pediatric review")
     static func outputReference(for type: OstomyType) -> OutputReference {
@@ -80,20 +70,9 @@ enum ClinicalContent {
     static let urgent = RuleText(title: "Contact your provider urgently", detail: "Severe pain, vomiting, or heavy bleeding need prompt assessment. If your child is severely unwell, seek emergency care.", source: nhs)
     static let symptoms = RuleText(title: "Share these symptoms with your provider", detail: "New cramps, pain, or nausea deserve care-team advice. If output stops or symptoms become severe, seek urgent assessment.", source: nhs)
     static let stopped = RuleText(title: "Output stopped: contact your care team", detail: "A reported stop in output needs care-team advice, especially if this is a change. Cramps, pain, nausea, or vomiting require urgent assessment.", source: nhs)
-    static let foods: [FoodReference] = [
-        .init(id: "banana", name: "Banana", symbol: "🍌", effect: "May thicken output", caution: false, source: uoaa),
-        .init(id: "applesauce", name: "Applesauce", symbol: "🍎", effect: "May thicken output", caution: false, source: uoaa),
-        .init(id: "rice", name: "White rice", symbol: "🍚", effect: "May thicken output", caution: false, source: uoaa),
-        .init(id: "potato", name: "Peeled potato", symbol: "🥔", effect: "May thicken output", caution: false, source: uoaa),
-        .init(id: "toast", name: "White toast", symbol: "🍞", effect: "May thicken output", caution: false, source: uoaa),
-        .init(id: "popcorn", name: "Popcorn", symbol: "🍿", effect: "Blockage caution", caution: true, source: uoaa),
-        .init(id: "nuts", name: "Nuts and seeds", symbol: "🥜", effect: "Blockage caution", caution: true, source: uoaa),
-        .init(id: "prune", name: "Prune juice", symbol: "🧃", effect: "May loosen output", caution: false, source: uoaa)
-    ]
-    static let foodCaveat = "No food is universally safe for every ostomy. This small placeholder set has not been clinically reviewed for children. Follow your child’s nutrition plan; try foods only as advised by your care team."
     static let persistenceQuestion = "Has this color change persisted longer than usual for your child?"
     static let persistenceNote = "The brief does not define a duration. Record your observation; ask your care team what to watch for."
     static let redQuestion = "Is this new and does it look like blood?"
     static let flowQuestion = "Forced / spurting flow is flagged for care-team review."
-    static let sources = [brief, uoaa, nhs, msk]
+    static let sources = [brief, nhs, msk]
 }

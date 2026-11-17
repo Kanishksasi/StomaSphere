@@ -63,7 +63,8 @@ import UserNotifications
         try remove(RewardEvent.self); try remove(RewardPrize.self); try remove(RewardSettings.self)
         try remove(SupplyCount.self); try remove(SupplyItem.self); try remove(ApplianceChange.self)
         try remove(ApplianceSchedule.self); try remove(CarePreferences.self)
-        try remove(IntakeEntry.self); try remove(OutputEntry.self); try remove(CareProfile.self)
+        try remove(IntakeEntry.self); try remove(OutputEntry.self); try remove(CareGoal.self); try remove(CareProfile.self)
+        try remove(MealPhoto.self); try remove(MealPlanRule.self)
         try context.save()
     }
 }
