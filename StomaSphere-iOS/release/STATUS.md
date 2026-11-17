@@ -17,7 +17,7 @@ The November 17 audit of commit `57e91e7` recorded 194 passing Debug unit tests 
 
 Apple Vision revision 2 returned the expected food first on 40 of 48 public, labeled single-food images and in the first three suggestions on 44 of 48. These measurements ran on macOS. The simulator inference engine could not execute that benchmark, and physical-iPhone accuracy is pending.
 
-GitHub Actions run [44139181967](https://github.com/Kanishksasi/StomaSphere/actions/runs/44139181967) failed before execution because a hosted macOS runner was unavailable. The workflow now requests one runner for sequential unit/UI/Release/archive checks, seeds a dedicated fictional-photo library, and supports manual reruns. The two corrected UI interactions and shared Photos-picker helper are committed with this update. The Release job covers the calendar, foods and meal-photo flows. Test execution has a per-test time limit to bound simulator hangs.
+GitHub Actions run [44139181967](https://github.com/Kanishksasi/StomaSphere/actions/runs/44139181967) failed before execution because a hosted macOS Arm64 runner was unavailable. The workflow now uses one macOS 26 Intel runner for sequential unit/UI/Release/archive checks, seeds a dedicated fictional-photo library, and supports manual reruns. The two corrected UI interactions and shared Photos-picker helper are committed with this update. The Release job covers the calendar, foods and meal-photo flows. Test execution has a per-test time limit to bound simulator hangs.
 
 A fresh local Debug unit rerun passed 194 tests with one opt-in benchmark skipped. The first local UI rerun encountered simulator accessibility timeouts. Current CI execution and artifacts provide the status of the pushed revision.
 
