@@ -11,9 +11,7 @@ final class MealPhotoUITests: XCTestCase {
     }
 
     func testImportedMealChecksCarePlanAndSavesPhotoInJournal() throws {
-        guard ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "StomaSphere Meal QA" else {
-            throw XCTSkip("Requires the dedicated simulator seeded with one public banana photo.")
-        }
+        try PhotoPickerFixture.requireStagedLibrary()
         let app = XCUIApplication()
         app.launchArguments = ["-demo", "-uitesting"]
         app.launch()
@@ -38,13 +36,7 @@ final class MealPhotoUITests: XCTestCase {
         let picker = app.buttons["import-meal-photo"]
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
         picker.tap()
-        let asset = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
-        XCTAssertTrue(asset.waitForExistence(timeout: 20))
-        // iOS 26 exposes the remote Photos thumbnail and frame but no XCTest hit point.
-        let frame = asset.frame
-        app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: frame.midX - app.frame.minX, dy: frame.midY - app.frame.minY)).tap()
-        if app.buttons["Add"].exists { app.buttons["Add"].tap() }
+        PhotoPickerFixture.selectFirstPhoto(in: app)
         XCTAssertTrue(app.images["Meal photo preview"].waitForExistence(timeout: 20))
 
         let suggestion = app.buttons["Use Banana"]

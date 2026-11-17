@@ -19,7 +19,15 @@ final class StomaSphereUITests: XCTestCase {
         let quick = app.buttons["quick-food"]; XCTAssertTrue(quick.waitForExistence(timeout: 8)); quick.tap()
         let food = app.textFields["intake-name"]; XCTAssertTrue(food.waitForExistence(timeout: 5)); food.tap(); food.typeText("Banana")
         let amount = app.textFields["intake-amount"]; amount.tap(); amount.typeText("1")
-        app.swipeUp(); app.buttons["save-intake"].tap()
+        let done = app.buttons["dismiss-intake-keyboard"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+        let save = app.buttons["save-intake"]
+        scrollTo(save, in: app)
+        XCTAssertTrue(save.isHittable)
+        save.tap()
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: save)
+        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 5), .completed)
         app.tabBars.buttons["Journal"].tap()
         XCTAssertTrue(app.buttons.containing(.staticText, identifier: "Banana").firstMatch.waitForExistence(timeout: 5))
     }

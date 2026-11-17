@@ -700,6 +700,12 @@
 			"path" = "MealPhotoUITests.swift";
 			"sourceTree" = "<group>";
 		};
+		"6E89C1F05AE4A95F68F6E923" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "PhotoPickerFixture.swift";
+			"sourceTree" = "<group>";
+		};
 		"058DF0E7459A03E4BA7EF6D7" = {
 			"isa" = "PBXFileReference";
 			"lastKnownFileType" = "sourcecode.swift";
@@ -744,6 +750,7 @@
 				"4016A89426F9EFCE0849448E",
 				"9ED0AFEC5E863A4BEEDC6F9D",
 				"6A51AA3FD19155F84327DEA6",
+				"6E89C1F05AE4A95F68F6E923",
 				"058DF0E7459A03E4BA7EF6D7",
 				"74A172D59C4D3AC925F0CF1B",
 				"772BDE86CFF99412430DB43E",
@@ -1400,6 +1407,10 @@
 			"isa" = "PBXBuildFile";
 			"fileRef" = "6A51AA3FD19155F84327DEA6";
 		};
+		"9252C2D72372E7ECA09694B9" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "6E89C1F05AE4A95F68F6E923";
+		};
 		"F75D2EEBC302BE7666AEC563" = {
 			"isa" = "PBXBuildFile";
 			"fileRef" = "058DF0E7459A03E4BA7EF6D7";
@@ -1432,6 +1443,7 @@
 				"C192433BDCDE81DE33799FF7",
 				"2484DBBBB1F6C1691B765E38",
 				"E1C4FCB82F7B13D8B4FED4DD",
+				"9252C2D72372E7ECA09694B9",
 				"F75D2EEBC302BE7666AEC563",
 				"0E71B6AC9E9629887489F03F",
 				"354DDB5C86716739EF230BAE",

@@ -28,32 +28,22 @@ final class ReleaseFunctionUITests: XCTestCase {
         let app = XCUIApplication(); app.launchArguments = ["-demo", "-uitesting"]; app.launch()
         XCTAssertTrue(app.buttons["quick-output"].waitForExistence(timeout: 10)); app.buttons["quick-output"].tap()
         let amount = app.textFields["output-amount"]; amount.tap(); amount.typeText("87"); if app.buttons["dismiss-output-keyboard"].waitForExistence(timeout: 3) { app.buttons["dismiss-output-keyboard"].tap() }
-        let frequency = app.steppers["output-frequency"]
-        for _ in 0..<12 {
-            if frequency.exists, frequency.frame.minY > 100, frequency.frame.maxY < app.frame.maxY - 80 { break }
-            app.swipeUp()
-        }
-        XCTAssertTrue(frequency.exists)
-        // SwiftUI exposes this as one adjustable element on iOS 18; its visual
-        // plus button is the trailing half of the observed stepper frame.
-        frequency.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        XCTAssertTrue(app.buttons["attach-output-photo"].exists)
+        let increment = app.buttons["output-frequency-Increment"]
+        scrollTo(increment, in: app)
+        increment.tap()
         scrollTo(app.buttons["save-output"], in: app); app.buttons["save-output"].tap(); waitForOutputClose(app)
         app.tabBars.buttons["Journal"].tap()
-        XCTAssertTrue(app.buttons.containing(.staticText, identifier: "87 mL output").firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["2 pouch emptyings"].exists)
+        let row = app.buttons.containing(.staticText, identifier: "87 mL output").firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("2 pouch emptyings"), row.label)
     }
     func testOutputPhotoImportPersistsAndCanBeRemoved() throws {
-        guard (ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? "").contains("StomaSphere Phase 3 QA") else {
-            throw XCTSkip("Requires the dedicated QA simulator containing only the fictional photo fixture.")
-        }
+        try PhotoPickerFixture.requireStagedLibrary()
         let app = XCUIApplication(); app.launchArguments = ["-demo", "-uitesting"]; app.launch()
         XCTAssertTrue(app.buttons["quick-output"].waitForExistence(timeout: 10)); app.buttons["quick-output"].tap()
         let amount = app.textFields["output-amount"]; amount.tap(); amount.typeText("93"); if app.buttons["dismiss-output-keyboard"].waitForExistence(timeout: 3) { app.buttons["dismiss-output-keyboard"].tap() }
         scrollTo(app.buttons["attach-output-photo"], in: app); app.buttons["attach-output-photo"].tap()
-        let asset = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo' OR label BEGINSWITH 'Image'")).firstMatch
-        XCTAssertTrue(asset.waitForExistence(timeout: 20)); asset.tap()
-        if app.buttons["Add"].exists { app.buttons["Add"].tap() }
+        PhotoPickerFixture.selectFirstPhoto(in: app)
         let preview = app.images["Output photo preview"]
         XCTAssertTrue(preview.waitForExistence(timeout: 15))
         scrollTo(app.buttons["save-output"], in: app); app.buttons["save-output"].tap(); waitForOutputClose(app)
@@ -62,7 +52,9 @@ final class ReleaseFunctionUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5)); row.tap()
         let attached = app.images["Attached output photo"]; scrollTo(attached, in: app)
         XCTAssertTrue(attached.exists)
-        app.buttons["Remove attachment"].tap()
+        let remove = app.buttons["Remove attachment"]
+        scrollTo(remove, in: app)
+        remove.tap()
         scrollTo(app.buttons["save-output"], in: app); app.buttons["save-output"].tap(); waitForOutputClose(app)
         row.tap(); scrollTo(app.buttons["attach-output-photo"], in: app)
         XCTAssertFalse(app.images["Attached output photo"].exists)

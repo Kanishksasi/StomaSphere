@@ -73,14 +73,9 @@ final class PhotoUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["photo-detail-notes"].exists)
     }
     func testImportFromSystemPhotoPicker() throws {
-        guard (ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? "").contains("StomaSphere Phase 3 QA") else {
-            throw XCTSkip("Photo import requires the dedicated StomaSphere Phase 3 QA simulator, seeded only with the abstract test fixture.")
-        }
+        try PhotoPickerFixture.requireStagedLibrary()
         let app = launch(); app.buttons["add-journal-photo"].tap(); app.buttons["choose-journal-photo"].tap()
-        let asset = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo' OR label BEGINSWITH 'Image'")).firstMatch
-        XCTAssertTrue(asset.waitForExistence(timeout: 20), "The system picker must expose the seeded fixture; never fall back to an unrelated form cell.")
-        asset.tap()
-        if app.buttons["Add"].exists { app.buttons["Add"].tap() }
+        PhotoPickerFixture.selectFirstPhoto(in: app)
         XCTAssertTrue(field("photo-preview", app: app).waitForExistence(timeout: 15))
         let notes = field("photo-notes", app: app); notes.tap(); notes.typeText("Imported test illustration")
         scrollTo(app.buttons["save-journal-photo"], app: app); app.buttons["save-journal-photo"].tap()
