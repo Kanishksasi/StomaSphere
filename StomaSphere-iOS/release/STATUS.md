@@ -21,7 +21,7 @@ GitHub Actions run [44139181967](https://github.com/Kanishksasi/StomaSphere/acti
 
 A fresh local Debug unit rerun passed 194 tests with one opt-in benchmark skipped. The first local UI rerun encountered simulator accessibility timeouts. Current CI execution and artifacts provide the status of the pushed revision.
 
-The six corrected photo/food/output/deletion UI paths passed local replays. Broader Debug UI testing also exposed number-pad dismissal and offscreen-control issues in the supply, symptom and tissue-photo tests. Supply counts now have a keyboard Done control, and those tests scroll the relevant controls into view.
+The six corrected photo/food/output/deletion UI paths passed local replays. Broader Debug UI testing also exposed number-pad dismissal and offscreen-control issues in the supply, symptom and tissue-photo tests, and a duplicate accessibility match in the reward confirmation. Supply counts now have a keyboard Done control, and those tests scroll the relevant controls into view. All seven additionally affected tests passed targeted reruns after correction, including consent revocation and history deletion.
 
 A development signing identity and paired iPhone were detected locally. A signed archive attempt failed because Xcode has no authenticated account for that team and no provisioning profile for `edu.stomasphere.prototype`. Add the owner's Apple Developer account and confirm the registered production bundle ID before repeating device installation and distribution checks.
 

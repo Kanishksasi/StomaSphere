@@ -33,7 +33,8 @@ final class RewardsUITests: XCTestCase {
         let name = app.textFields["prize-name"]; XCTAssertTrue(name.waitForExistence(timeout: 5)); name.tap(); name.typeText("Family picnic")
         app.buttons["save-prize"].tap(); XCTAssertTrue(app.navigationBars["Parent controls"].waitForExistence(timeout: 5))
         let redeems = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'redeem-prize-'")); let redeem = redeems.element(boundBy: 1); scrollTo(redeem, app: app); redeem.tap()
-        app.alerts.buttons["confirm-redemption"].tap(); XCTAssertTrue(app.staticTexts["parent-status"].label.contains("redeemed")); attach("Phase6-parent-controls", app: app)
+        app.alerts.buttons.matching(identifier: "confirm-redemption").firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["parent-status"].label.contains("redeemed")); attach("Phase6-parent-controls", app: app)
         app.buttons["close-parent-controls"].tap(); XCTAssertTrue(app.navigationBars["Little wins"].waitForExistence(timeout: 5))
         let balance = app.descendants(matching: .any).matching(identifier: "reward-balance").firstMatch; scrollTo(balance, app: app); XCTAssertEqual(balance.label, "16 tokens")
     }

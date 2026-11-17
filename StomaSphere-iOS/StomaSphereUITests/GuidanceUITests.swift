@@ -85,6 +85,7 @@ final class GuidanceUITests: XCTestCase {
         app.buttons["revoke-guidance-consent"].tap()
         let history = app.buttons["delete-guidance-history"]; scrollTo(history, app: app); history.tap(); app.alerts.buttons["Delete"].tap()
         let status = app.staticTexts["guidance-settings-status"]
+        scrollTo(status, app: app)
         let removed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "removed"), object: status)
         XCTAssertEqual(XCTWaiter.wait(for: [removed], timeout: 10), .completed, "History deletion status: \(status.label)")
         app.tabBars.buttons["Journal"].tap()
