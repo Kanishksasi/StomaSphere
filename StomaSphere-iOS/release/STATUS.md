@@ -21,6 +21,10 @@ GitHub Actions run [44139181967](https://github.com/Kanishksasi/StomaSphere/acti
 
 A fresh local Debug unit rerun passed 194 tests with one opt-in benchmark skipped. The first local UI rerun encountered simulator accessibility timeouts. Current CI execution and artifacts provide the status of the pushed revision.
 
+The six corrected photo/food/output/deletion UI paths passed local replays. Broader Debug UI testing also exposed number-pad dismissal and offscreen-control issues in the supply, symptom and tissue-photo tests. Supply counts now have a keyboard Done control, and those tests scroll the relevant controls into view.
+
+A development signing identity and paired iPhone were detected locally. A signed archive attempt failed because Xcode has no authenticated account for that team and no provisioning profile for `edu.stomasphere.prototype`. Add the owner's Apple Developer account and confirm the registered production bundle ID before repeating device installation and distribution checks.
+
 ## Human review gates
 
 See [clinical packet](CLINICAL_REVIEW_PACKET.md), [device/distribution plan](DEVICE_AND_DISTRIBUTION.md) and `review.json`. `python3 Scripts/release_gate.py` must fail until the evidence and matching content hash are recorded. No distribution credentials, real patient photos or live AI requests were used during automated checks.

@@ -24,10 +24,18 @@ final class PhotoUITests: XCTestCase {
     func testPhotoCaptureFallbackCreateEditDeleteAndTypeTimeline() {
         let app = launch(); app.buttons["add-journal-photo"].tap()
         app.buttons["take-journal-photo"].tap()
-        XCTAssertTrue(app.staticTexts["photo-form-error"].waitForExistence(timeout: 5))
-        app.segmentedControls["new-photo-kind"].buttons["Skin"].tap(); app.buttons["use-demo-photo"].tap()
+        let cameraError = app.staticTexts["photo-form-error"]
+        scrollTo(cameraError, app: app)
+        XCTAssertTrue(cameraError.exists)
+        let skin = app.segmentedControls["new-photo-kind"].buttons["Skin"]
+        scrollTo(skin, app: app)
+        skin.tap()
+        app.buttons["use-demo-photo"].tap()
         XCTAssertTrue(field("photo-preview", app: app).waitForExistence(timeout: 10))
-        let notes = field("photo-notes", app: app); notes.tap(); notes.typeText("My local observation")
+        let notes = field("photo-notes", app: app)
+        scrollTo(notes, app: app)
+        notes.tap()
+        notes.typeText("My local observation")
         scrollTo(app.buttons["save-journal-photo"], app: app); app.buttons["save-journal-photo"].tap()
         XCTAssertTrue(app.navigationBars["Stoma & skin"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.segmentedControls["photo-timeline-kind"].buttons["Skin"].isSelected)

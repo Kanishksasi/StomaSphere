@@ -42,6 +42,7 @@ struct CareScheduleForm: View {
     }
 }
 struct SupplyCountForm: View {
+    private enum Field: Hashable { case count, threshold }
     let item: SupplyItem
     let profile: CareProfile
     @Environment(\.modelContext) private var context
@@ -52,21 +53,29 @@ struct SupplyCountForm: View {
     @State private var kind = StockCountKind.monthly
     @State private var error: String?
     @State private var saving = false
+    @FocusState private var focusedField: Field?
     init(item: SupplyItem, profile: CareProfile, currentCount: Int?) { self.item = item; self.profile = profile; _count = State(initialValue: currentCount); _threshold = State(initialValue: item.lowThreshold) }
     var body: some View {
         NavigationStack {
             Form {
                 Section(item.item.stockName) {
                     Picker("Entry type", selection: $kind) { ForEach(StockCountKind.allCases) { Text($0.rawValue).tag($0) } }
-                    HStack { Text("On hand"); Spacer(); TextField("Count", value: $count, format: .number).keyboardType(.numberPad).multilineTextAlignment(.trailing).accessibilityIdentifier("supply-count") }
-                    HStack { Text("Reorder alert at"); Spacer(); TextField("Threshold", value: $threshold, format: .number).keyboardType(.numberPad).multilineTextAlignment(.trailing).accessibilityIdentifier("supply-threshold") }
+                    HStack { Text("On hand"); Spacer(); TextField("Count", value: $count, format: .number).keyboardType(.numberPad).focused($focusedField, equals: .count).multilineTextAlignment(.trailing).accessibilityIdentifier("supply-count") }
+                    HStack { Text("Reorder alert at"); Spacer(); TextField("Threshold", value: $threshold, format: .number).keyboardType(.numberPad).focused($focusedField, equals: .threshold).multilineTextAlignment(.trailing).accessibilityIdentifier("supply-threshold") }
                     DatePicker("Counted at", selection: $countedAt, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                 }
                 Section { Text(ApplianceContent.stockNote).font(.subheadline); Text("At or below your threshold, an in-app banner appears and one local reorder reminder is queued when care notifications are enabled and permitted.").font(.caption).foregroundStyle(Theme.muted) }
                 if let error { Section { Text(error).foregroundStyle(.red).accessibilityIdentifier("supply-error") } }
                 Section { Button { Task { await save() } } label: { HStack { Spacer(); if saving { ProgressView() } else { Text("Save stock count").fontWeight(.semibold) }; Spacer() }.frame(minHeight: 44) }.disabled(saving).accessibilityIdentifier("save-supply-count") }
             }.navigationTitle("Count your supplies").navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) } }.interactiveDismissDisabled(saving)
+                .scrollDismissesKeyboard(.interactively)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") { focusedField = nil }.accessibilityIdentifier("dismiss-supply-keyboard")
+                    }
+                }.interactiveDismissDisabled(saving)
         }
     }
     @MainActor private func save() async {

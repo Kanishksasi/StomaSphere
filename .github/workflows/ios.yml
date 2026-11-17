@@ -20,6 +20,7 @@ jobs:
           git diff --exit-code -- StomaSphere-iOS/StomaSphere.xcodeproj
       - name: Prepare photo test simulator
         id: simulator
+        timeout-minutes: 15
         run: |
           simulator_id="$(xcrun simctl create "StomaSphere Photo QA" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-5)"
           fixture="$RUNNER_TEMP/stomasphere-picker-fixture.jpg"

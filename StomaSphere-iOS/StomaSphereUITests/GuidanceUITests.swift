@@ -69,7 +69,9 @@ final class GuidanceUITests: XCTestCase {
     }
     func testReportedSymptomShowsImmediateLocalContactWithoutConsentOrAI() {
         let app = launch(); app.segmentedControls["guidance-pain"].buttons["Yes"].tap()
-        let title = app.staticTexts["guidance-result-title"]; XCTAssertTrue(title.waitForExistence(timeout: 5)); scrollTo(title, app: app)
+        let title = app.staticTexts["guidance-result-title"]
+        scrollTo(title, app: app)
+        XCTAssertTrue(title.exists)
         XCTAssertEqual(title.label, "Contact your care team now")
         XCTAssertTrue(app.staticTexts["Local safety prompt. No AI request was sent."].exists)
         XCTAssertFalse(app.buttons["run-guidance"].exists); capture("Phase4-symptom-override", app: app)
